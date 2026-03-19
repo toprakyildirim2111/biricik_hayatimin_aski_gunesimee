@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Güneşime</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd7e6 0%, #fff0f6 45%, #ffe1f1 100%);
+      color: #6d2142;
+      overflow-x: hidden;
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(242, 95, 149, 0.35);
+      animation: floatUp linear infinite;
+      font-size: 18px;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      to { transform: translateY(-110vh) rotate(180deg); opacity: 0; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1100px, 92%);
+      margin: 32px auto 60px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 182, 212, 0.65);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(139, 52, 84, 0.10);
+      margin-bottom: 20px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ffe3ee;
+      color: #b93d73;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.04;
+      color: #b03067;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      color: #b03067;
+      font-size: 26px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      color: #b03067;
+      font-size: 20px;
+    }
+
+    p {
+      line-height: 1.7;
+      margin: 0 0 12px;
+      color: #6d2142;
+    }
+
+    .lead {
+      font-size: 17px;
+    }
+
+    .quote {
+      background: linear-gradient(90deg, #ffe7f1, #fff2f7);
+      border: 1px solid #ffd0e1;
+      padding: 18px;
+      border-radius: 22px;
+      font-size: 18px;
+      font-style: italic;
+      margin-top: 16px;
+    }
+
+    .hero-image {
+      min-height: 420px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 209, 226, 0.9), rgba(255, 239, 246, 0.95));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+
+    .slider-box {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      font-size: 26px;
+      background: rgba(176, 48, 103, 0.78);
+      color: white;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+
+    .slider-btn.left {
+      left: 14px;
+    }
+
+    .slider-btn.right {
+      right: 14px;
+    }
+
+    .slider-btn:hover {
+      background: rgba(176, 48, 103, 0.96);
+    }
+
+    .photo-caption-box {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 245, 249, 0.95);
+      border: 1px solid #ffd3e4;
+    }
+
+    .photo-counter {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #9a5a76;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .memory-box {
+      background: rgba(255, 245, 249, 0.95);
+      border: 1px solid #ffd3e4;
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 150px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(96, 31, 59, 0.10);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+
+    .gallery img:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+
+    .gallery img.active-thumb {
+      border-color: #d9487d;
+      box-shadow: 0 12px 28px rgba(217, 72, 125, 0.20);
+    }
+
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .login-card {
+      width: min(440px, 95%);
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid #f0bfd3;
+      margin-top: 10px;
+      font-size: 15px;
+      background: rgba(255,255,255,0.95);
+      color: #6d2142;
+    }
+
+    button {
+      display: inline-block;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #f25f95, #d9487d);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(210, 73, 126, 0.22);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      justify-content: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .top-note {
+      font-size: 13px;
+      color: #91536d;
+      margin-top: 10px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #8b5670;
+      font-size: 13px;
+      margin-top: 18px;
+    }
+
+    .letter-card {
+      margin-top: 18px;
+      background: linear-gradient(180deg, #fff7fb, #fff1f7);
+      border: 1px solid #ffd4e4;
+      border-radius: 24px;
+      padding: 20px;
+      min-height: 240px;
+      box-shadow: 0 10px 24px rgba(139, 52, 84, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter-card.locked {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .letter-lock-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart-lock-btn {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: none;
+      cursor: default;
+      background: radial-gradient(circle at 30% 30%, #ffb3d1, #f25f95 60%, #d9487d 100%);
+      box-shadow: 0 14px 30px rgba(217, 72, 125, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      position: relative;
+      padding: 18px;
+    }
+
+    .heart-lock-btn::before {
+      content: "❤";
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      font-size: 20px;
+      opacity: 0.85;
+    }
+
+.heart-above-lock {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+    .lock-icon {
+      font-size: 42px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .heart-lock-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .heart-lock-text {
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+
+    .letter-progress {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #fff7fb;
+      opacity: 0.98;
+    }
+
+    .letter-content h3 {
+      margin-bottom: 12px;
+      color: #b03067;
+      font-size: 24px;
+    }
+
+    .letter-content p {
+      margin-bottom: 12px;
+      line-height: 1.9;
+    }
+
+    .letter-open-badge {
+      display: inline-block;
+      background: #ffe3ee;
+      color: #b93d73;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-image {
+        min-height: 300px;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      }
+
+      .gallery img {
+        height: 140px;
+      }
+
+      .heart-lock-btn {
+        width: 150px;
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <div id="loginScreen" class="login-screen">
+    <div class="card login-card">
+      <div class="badge">Güneşime, Sarı Papatyama</div>
+      <h2>Canımın taaa en içiyle küçük bir anı gezintisi</h2>
+      <p>Girmek için şifreyi yazman yeterli Kainat Güzelim.</p>
+      <input type="password" id="passwordInput" placeholder="Şifre" />
+      <div class="btn-row">
+        <button onclick="checkPassword()">Sayfayı Aç</button>
+      </div>
+      <p id="errorText" style="color:#cf2f69; min-height:20px;"></p>
+      <p class="top-note">Şifre tanışma tarihimiz Biricik Aşkım.</p>
+    </div>
+  </div>
+
+  <main id="mainSite" class="wrap hidden">
+    <section class="card hero">
+      <div>
+        <div class="badge">Aşk Bahçemle, Aşk Paremle Anılarımız</div>
+        <h1 id="mainTitle">En ve Tek Kıymetlimle Bize Dair Güzel Anılar</h1>
+        <p class="lead" id="mainMessage">
+          Bu sayfa sadece anılarımızı değil; aşkın, aşk hatunumun her zaman kalbimde oluşunun kanıtı.
+        </p>
+        <div class="quote" id="mainQuote">
+          Seninle olursa olur değil, Senin için her şeyi oldururum.
+        </div>
+
+        <div class="letter-card locked" id="letterCard">
+          <div class="letter-lock-wrap" id="letterLockWrap">
+<div class="heart-lock-btn">
+  <div class="heart-above-lock">❤</div>
+  <div class="lock-icon">🔒</div>
+  <div class="heart-lock-title">Künüme Mektup</div>
+  <div class="heart-lock-text" id="letterLockText">
+    Tüm fotoğrafları gördüğünde açılacak Bir Tanemm❤
+  </div>
+  <div class="letter-progress" id="letterProgress">0 / 0</div>
+</div>
+          </div>
+
+          <div class="letter-content hidden" id="letterContent">
+            <div class="letter-open-badge">❤ Biricik Aşkıma Özel</div>
+            <h3>Spoonfulum</h3>
+            <p>
+              Birçok güzel iyi kötü anılar biriktirdik ve bana deseler ki birinden bile pişman mısın? Hayır asla pişman değil aksine her birinin hafızamdaki kalbimdeki yeri o kadar değerli ki bana huzur veriyor. Biz öyle güzel birbirimizi tamamlıyoruz ki biz beraberken çok güzel bir bütünüz.
+            </p>
+            <p>
+              Senden istediğim sürece birbirimize sevgimize güvenelim benim için doğru kişi olduğunu hem görüyorum hem hissediyorum, ben de doğru kişin olmak için her gün her dakika her saniye çabalamaya devam edeceğim gönlüm tek sana açık Güneşim. Bu devirde kolay bulunmayan karakterleriz, dünyada başka Sena da yok başka Toprak da beraber huzur bulduğumuz, mutlu olduğumuz, güldüğümüz o günlere geri dönelim Hayatımın Anlamı. Sabrın sonu mükafattır. 
+            </p>
+            <p>
+              Sınavların bittikten sonra, yüzyüze ve sakince konuşup yeniden biz olabilmeyi çok isterim İç Anadolu Prensesim❤.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="hero-image slider-box" onclick="nextSlide()">
+          <button class="slider-btn left" onclick="event.stopPropagation(); prevSlide()">❮</button>
+          <img id="heroPhoto" src="" alt="Fotoğraf" />
+          <button class="slider-btn right" onclick="event.stopPropagation(); nextSlide()">❯</button>
+        </div>
+
+        <div class="photo-caption-box">
+          <h3 id="photoTitle">Fotoğraf Başlığı</h3>
+          <p id="photoDescription">Fotoğraf açıklaması burada görünecek.</p>
+          <div class="photo-counter" id="photoCounter">1 / 1</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Anılarımızdan Kalanlar</h2>
+      <div class="section-grid">
+        <div class="memory-box">
+          <h3>İlk Akla Gelen</h3>
+          <p>O bana ilk duduk ilk düğme ilk pıttık dediğin an, her şeyim her zaman her şeyin olurum❤.</p>
+        </div>
+        <div class="memory-box">
+          <h3>Geleceğime Işık Veren</h3>
+          <p>Seninle olan güzel ciddi evlilik yolunda ve ilerleyen her zaman için bende değişmeyecek tek şey sana ilk günkü bakışım aşkım benim❤.</p>
+        </div>
+        <div class="memory-box">
+          <h3>Seninle Her Daim Ömrümm</h3>
+          <p>Hislerimiz ve düşüncelerimiz bazen bizi yanıltabilir bazen yuva gözümüzün dibinde huzur bulduğumuz mutlu hissettiğimiz kişidir; bana iyi gelen Huzur Kaynağım❤, zor ama asla pes etmeyeceğimiz birbirimiz için savaştığımız hayata var mısın? Hayatımın Biricik Anlamı❤.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Fotoğraf Galerisi</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <p class="footer-note">Seni çok seviyorum❤...</p>
+  </main>
+
+  <script>
+    const PASSWORD = "260825";
+
+    const slides = [
+      {
+        image: "https://drive.google.com/thumbnail?id=16mD1dxITklqQxYYWTX3MsB1cfmErrhNw&sz=w2000",
+        title: "İlk Fotoğrafımız",
+        description: "Kırıkkaleye yanına ilk geldiğimde çekildiğimiz ilk fotoğraflardan nasıl da mutlu ve gözlerinin içi parlıyor Hayatımın Anlamıı❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1EvDOV69jby6OE0nWeyPDXIJjxzpXhnDn&sz=w2000",
+        title: "Beraber Kırıkkale Manzaralı Atv Turumuz",
+        description: "Devrilmenin korkusu ve ilk kez binmemin heyecanıyla hayatımda seninle tattığım en güzel aksiyonlardan biriydi Yavrumm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1SI20wI9W5pVCCDvHLKUwE7I7Lt3oli9o&sz=w2000",
+        title: "Polonyaya İlk Geldiğimde Çekildiğimiz Fotoğrafımız",
+        description: "O gün trende büyük özlem duygumuzun sonucunda kavuşmamızın verdiği mutluluk yüzümüzden anlaşılıyor Canımın içii❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=18gIssvpegq-oSfXvQ3-GfU74mvXVp-iU&sz=w2000",
+        title: "Beraber Zapiekanka Yediğmiz Gün",
+        description: "Krakow'u göt donduran soğuğunda gezmeye ilk çıktığımızda; Bir aşkın iki yarısı misali ikiye bölerek seninle yemesi ayrı lezzetli olan atıştırmalığımız Diğer Yarımm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1ys0jy06R5-4OHZwHyXe8AHQFZQxD2QY-&sz=w2000",
+        title: "Kil Maskesi Yapmıştık",
+        description: "Bu fotoğrafı kil maskesini yaptıktan sonra çekmiştik çok gülmüştüm ikimizde de duruşuna Kurban Olduğumm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1jJfZiMmsF8fLXR6etKo_p1MoQhi-zmrb&sz=w2000",
+        title: "Aşkımın Çift Maskeleriyle",
+        description: "Sakallarımdan yapışsın diye çok uğraşmıştın kıyamam bitaneme birbirimize yakıştığımız gibi maskelerimiz de çok yakışmıştı teşekkür ederim yeniden Hayatımm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1VAL2_BlEMJLY8uMAMwkxtfrCRh_G8b1D&sz=w2000",
+        title: "Almanyada Flixbusta çekilmiştik",
+        description: "Bana bak dermiş gibi bakışın benim de gece boyu senin güzel uyuyuşunu izlemekten yorgun gözlerimle kareye yansımışız Kurban olurum senin gözlerine bakışına Güzel Gözlüm, Güzel Bakışlımm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1LSfQwYQ67auxiFcoS1Qo4IpYOtgXxC-e&sz=w2000",
+        title: "Berlin Sokaklarındaki İlk Fotoğrafımız",
+        description: "Rujun bulaşmasın diye bir kere adam akıllı yüzünü kapamayışından her durduğumuzda yüzünü ısıtmaya çalışmıştım Kıyamam ben Bir Tanemee her zaman yaparım sen iyi ol hasta olma mutlu ol yeter❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1sp8idX4uwUgsv-s4Kk-WbFBXOftGTGc_&sz=w2000",
+        title: "Berlin Duvarını Ziyaretimiz",
+        description: "Ne bu millet iki adamın öpüştüğü resmin önünde fotoğraf çekiliyo demiştin ben de gülmüştüm ahahahahahahaha. Sonra dönüp beraber selfie çekilelim dedik atkıdan saç yapmışsın Dünya Güzelimm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1dvqUhWQwMZ2WgUGFSuAbzxXZqvNtgZ7m&sz=w2000",
+        title: "İlk Alman Döneri Yediğmiz Yer",
+        description: "Bana niye acı koydurdun diyip afiyetle yemiştik ahahahahahahaha, ilk yemeğe çıktığımız yer de yurt dışı olmuştu her dakikası anlamlıydı benim için o yemeğin, Acılı Tatlı Alman Dönerimm benim❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=113_2sCN893J-Ko-ZuRT-OYcpFK4xLeiy&sz=w2000",
+        title: "Dinazor Müzesinden",
+        description: "Çekil çekil sen düzgün çekemiyon diyip benden çok ama çok daha güzel çektiğin fotoğrafımız ahahahahahaha benim Icon Güzel Gülüşlümm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1pxMAlE2oVwkj-cSK5E2haZcSxVu2LXXg&sz=w2000",
+        title: "Trex'in Önünden",
+        description: "Model bakışlım o kareye bizi en güzel şekilde çekmiştin, beline gelecek İnşAllahh Güzel Uzun Saçlarına Kurban Olduğumm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1tQt9ZuxUTHOJk4qaeKDZIph4izmrUbIw&sz=w2000",
+        title: "Beraber Boydan Fotoğrafımız",
+        description: "3-5 farklı kişiye fotoğraflarımızı çektirip tek memnun kaldığımız ama yan yana çok şık çok güzel çıktığımız fotoğraf. Benim Almanyadaki geziden en beğendiğim boydan fotoğrafımız İnce Belli Fit Hatunumm Kurban Olurumm senin her haline❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1flzipQ99Hl-GN43cX6zGWTdRDm-8h1eZ&sz=w2000",
+        title: "Berlindeki Son Alman Dönerimiz",
+        description: "Almanyadaki son saatlerimizde yediğimiz en lezzetli dönerdi Huzurumm. Prensesim sana bakarken yemek ayrı keyif ayrı lezzet vermişti. Ay Yüzlüm Gün Parçamm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1mRhdfJrPQ-EyCeWIjRn5lbk-kF07xE5d&sz=w2000",
+        title: "Polonyaya Döndüğümüzde Flixbusta Çekilmiştik",
+        description: "Birbirimizin komik fotoğraf ve videosunu çektiğimiz yolculuğumuzdan ahahahahahahaha. Makyajının akması rujunun çıkması sen benim her zaman hayatımdaki En ve Tek Güzel Kadınsın, içim ısındı bize bakarken❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1kdk8UuqLt4iSvltcqbgaSzGVOK9Y9v8S&sz=w2000",
+        title: "Old Town'da Verdiğimiz Çift Pozu",
+        description: "Senin varlığın benim huzurum birbirimze aşkla sevgiyle baktığımız en sevdiğim fotoğrafımız. Arkamızdaki manzaraya manzara oluşumuz bu kareyi daha değerli kılıyor Manzaramm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=1du7SHGq7AGYYEjZxf3LhXNza9yzqLWHm&sz=w2000",
+        title: "En Değerli Varlığım Yani Seninle Uçak Yolculuğumuz",
+        description: "Türkiyeye dönüş yolculuğunda birbirimizin kokusunu son kez çektiğimiz, birbirimize yaslandığımız, sarıldığımız fotoğrafımız. Mis Kokulumm❤."
+      },
+      {
+        image: "https://drive.google.com/thumbnail?id=19O67egiZ8UcXt2R7E48onGF5jPUXiHhN&sz=w2000",
+        title: "Aramızdaki 700-800 Km'ye Rağmen Beni Dünyanın En Mutlu İnsanı Eden An",
+        description: "İlk çiçek alışımda senin mutlu olduğunu görmek o kadar tarifsiz güzel bir duyguydu ki... Kalbimm, Aşk Çiçeğimm, Ballı Turtamm❤."
+      },
+    ];
+
+    let currentSlide = 0;
+    let viewedSlides = new Set();
+
+    function makeHearts() {
+      const hearts = document.getElementById("hearts");
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("div");
+        el.className = "heart";
+        el.textContent = "❤";
+        el.style.left = Math.random() * 100 + "%";
+        el.style.animationDuration = (6 + Math.random() * 6) + "s";
+        el.style.animationDelay = (Math.random() * 5) + "s";
+        el.style.fontSize = (14 + Math.random() * 18) + "px";
+        hearts.appendChild(el);
+      }
+    }
+
+    function checkPassword() {
+      const input = document.getElementById("passwordInput").value;
+      const error = document.getElementById("errorText");
+
+      if (input === PASSWORD) {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("mainSite").classList.remove("hidden");
+        error.textContent = "";
+        viewedSlides = new Set();
+        showSlide();
+      } else {
+        error.textContent = "Şifre yanlış sarışın fıstığım❤";
+      }
+    }
+
+    function checkLetterUnlock() {
+      const letterCard = document.getElementById("letterCard");
+      const letterLockWrap = document.getElementById("letterLockWrap");
+      const letterContent = document.getElementById("letterContent");
+      const letterProgress = document.getElementById("letterProgress");
+      const letterLockText = document.getElementById("letterLockText");
+
+      letterProgress.textContent = `${viewedSlides.size} / ${slides.length}`;
+
+      if (viewedSlides.size >= slides.length) {
+        letterCard.classList.remove("locked");
+        letterLockWrap.classList.add("hidden");
+        letterContent.classList.remove("hidden");
+      } else {
+        letterCard.classList.add("locked");
+        letterLockWrap.classList.remove("hidden");
+        letterContent.classList.add("hidden");
+        letterLockText.textContent = "Tüm fotoğrafları gördüğünde açılacak ❤";
+      }
+    }
+
+    function showSlide() {
+      const heroPhoto = document.getElementById("heroPhoto");
+      const photoTitle = document.getElementById("photoTitle");
+      const photoDescription = document.getElementById("photoDescription");
+      const photoCounter = document.getElementById("photoCounter");
+
+      heroPhoto.src = slides[currentSlide].image;
+      photoTitle.textContent = slides[currentSlide].title;
+      photoDescription.textContent = slides[currentSlide].description;
+      photoCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+
+      viewedSlides.add(currentSlide);
+
+      updateActiveThumb();
+      checkLetterUnlock();
+    }
+
+    function nextSlide() {
+      currentSlide++;
+      if (currentSlide >= slides.length) {
+        currentSlide = 0;
+      }
+      showSlide();
+    }
+
+    function prevSlide() {
+      currentSlide--;
+      if (currentSlide < 0) {
+        currentSlide = slides.length - 1;
+      }
+      showSlide();
+    }
+
+    function setSlide(index) {
+      currentSlide = index;
+      showSlide();
+    }
+
+    function renderGallery() {
+      const gallery = document.getElementById("gallery");
+      gallery.innerHTML = "";
+
+      slides.forEach((slide, index) => {
+        const img = document.createElement("img");
+        img.src = slide.image;
+        img.alt = slide.title;
+        img.onclick = () => setSlide(index);
+        img.dataset.index = index;
+        gallery.appendChild(img);
+      });
+
+      updateActiveThumb();
+    }
+
+    function updateActiveThumb() {
+      const thumbs = document.querySelectorAll("#gallery img");
+      thumbs.forEach((thumb, index) => {
+        if (index === currentSlide) {
+          thumb.classList.add("active-thumb");
+        } else {
+          thumb.classList.remove("active-thumb");
+        }
+      });
+    }
+
+    makeHearts();
+    renderGallery();
+    checkLetterUnlock();
+  </script>
+</body>
+</html>
